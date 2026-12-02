@@ -1,6 +1,6 @@
 // Shared helpers for cutting drawings out of the sketch scans.
 // Background = light pixels connected to the crop edge (after closing small gaps in
-// the ink); everything else is the drawing. Light interiors get a warm parchment tint.
+// the ink); everything else is the drawing, kept in its original colors.
 (() => {
   'use strict';
 
@@ -103,7 +103,7 @@
         a = Math.min(255, (240 - L) * 4);
       }
       if (!a) continue;
-      od[j] = L; od[j + 1] = L * 0.95; od[j + 2] = L * 0.85; od[j + 3] = a;
+      od[j] = px[j]; od[j + 1] = px[j + 1]; od[j + 2] = px[j + 2]; od[j + 3] = a;
       if (keep) {
         const x = i % w, y = (i / w) | 0;
         if (x < bx0) bx0 = x; if (x > bx1) bx1 = x;

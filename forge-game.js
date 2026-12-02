@@ -13,29 +13,29 @@
   // base and the grip's top attach.
   const SWORDS = [
     { id: 'shortsword', name: 'Short Sword', src: 'assets/sketches/shortsword.jpg', parts: {
-      blade: { rect: [1680, 485, 1955, 1340] },
-      guard: { rect: [1270, 1150, 1595, 1295], anchor: [0.5, 0.45, 0.72] },
-      grip:  { rect: [1150, 1025, 1255, 1310] },
+      blade: { rect: [1678, 486, 1852, 1348] },
+      guard: { rect: [1272, 1150, 1597, 1295], anchor: [0.5, 0.45, 0.72] },
+      grip:  { rect: [1150, 1024, 1251, 1312] },
     } },
     { id: 'katana', name: 'Katana', src: 'assets/sketches/katana.jpg', parts: {
-      blade: { rect: [955, 1205, 1900, 1315], rotate: true },
+      blade: { rect: [1812, 359, 1919, 1355] },
       // block guard: the blade seats in the top tab, the grip under the bar
-      guard: { rect: [1530, 1020, 1765, 1140], anchor: [0.5, 0.06, 0.9] },
-      grip:  { rect: [1015, 930, 1145, 1185] },
+      guard: { rect: [1495, 1001, 1721, 1133], anchor: [0.52, 0.06, 0.9] },
+      grip:  { rect: [1178, 877, 1275, 1151] },
     } },
     { id: 'rapier', name: 'Rapier', src: 'assets/sketches/rapier.jpg', parts: {
-      blade: { rect: [1615, 705, 1700, 1370] },
-      guard: { rect: [1195, 1025, 1435, 1335], anchor: [0.36, 0.08, 0.55] },
-      grip:  { rect: [1485, 1105, 1580, 1370] },
+      blade: { rect: [1618, 707, 1696, 1322] },
+      guard: { rect: [1196, 1029, 1435, 1340], anchor: [0.34, 0.06, 0.53] },
+      grip:  { rect: [1483, 1107, 1576, 1377] },
     } },
     { id: 'lightsaber', name: 'Lightsaber', src: 'assets/sketches/lightsaber.jpg', parts: {
-      blade: { rect: [1240, 730, 1378, 1382] },
-      grip:  { rect: [1382, 1170, 1500, 1382] },
+      blade: { rect: [1240, 735, 1379, 1389] },
+      grip:  { rect: [1381, 1175, 1495, 1382] },
     } },
     { id: 'zweihander', name: 'Zweihänder', src: 'assets/sketches/zweihander.jpg', parts: {
-      blade: { rect: [875, 595, 1075, 1386] },
-      guard: { rect: [1080, 1270, 1500, 1389], anchor: [0.5, 0.38, 0.62] },
-      grip:  { rect: [1545, 1090, 1655, 1378] },
+      blade: { rect: [876, 596, 1075, 1389] },
+      guard: { rect: [1076, 1278, 1502, 1374], anchor: [0.5, 0.38, 0.62] },
+      grip:  { rect: [1547, 1088, 1658, 1380] },
     } },
   ];
   const SLOTS = ['blade', 'guard', 'grip'];
@@ -44,7 +44,8 @@
   // Timing
   const REVEAL_MS = 3000;   // finished sword + parts list on screen
   const GO_MS = 2000;       // GET FORGING card before the pieces drop
-  const roundTime = (round) => Math.max(12, 32 - (round - 1) * 2);
+  // 45 s for round 1, 5 s less each round after, never below 10 s
+  const roundTime = (round) => Math.max(10, 45 - (round - 1) * 5);
   const WRONG_PENALTY = 3;
 
   // Layout
@@ -65,7 +66,7 @@
     <div id="hud">
       <div id="hud-left"><span id="hud-round">Round 1</span><span id="hud-score">Score 0</span></div>
       <div id="order"></div>
-      <div id="hud-timer"><span id="timer-num">30</span><div id="timer-bar"><i></i></div></div>
+      <div id="hud-timer"><span id="timer-num">45</span><div id="timer-bar"><i></i></div></div>
     </div>
     <div id="banner"></div>`;
   forge.appendChild(table);
@@ -86,7 +87,7 @@
 
   // ---------- Cutting pieces out of the sketches ----------
   // Background = light pixels connected to the crop edge (after closing small gaps in
-  // the ink), everything else is the piece. Interiors get a warm parchment tint.
+  // the ink), everything else is the piece, in its original colors.
   const DEFS = {};   // key "katana:blade" -> { key, sword, slot, url, w, h, alpha, anchor }
 
   const { loadImage, cutPiece } = window.ForgerCut;

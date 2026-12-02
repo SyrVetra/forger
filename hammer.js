@@ -5,9 +5,9 @@
   'use strict';
 
   const SRC = 'assets/hammer.jpg';
-  const CROP = [330, 50, 1600, 1220];          // drawing area on the 2000x1390 scan
-  const PIVOT = { x: 1528, y: 1112 };          // end of the handle, in scan px
-  const HOT = { x: 503, y: 882 };              // middle of the striking edge, in scan px
+  const CROP = [355, 70, 1575, 1195];          // drawing area on the 2000x1390 scan
+  const PIVOT = { x: 1505, y: 1140 };          // end of the handle, in scan px
+  const HOT = { x: 510, y: 876 };              // middle of the striking edge, in scan px
   const WIDTH = 120;                           // rendered width in CSS px
 
   const el = document.createElement('div');
