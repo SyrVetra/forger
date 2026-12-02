@@ -51,7 +51,7 @@
   const GLYPH_H = 0.9;    // rendered glyph height, in em
 
   // Elements whose text is drawn in the sketch font
-  const ROOTS = '#hud, #order, #banner, #menu, #hint, #strike-ui, .float';
+  const ROOTS = '#hud, #order, #banner, #menu, #hint, #strike-ui, .float, #tutorial';
 
   const atlas = {};       // char -> { x, y, w, h }
   let atlasUrl = '', atlasW = 0, atlasH = 0;

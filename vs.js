@@ -52,7 +52,8 @@
       show('main', `
         <h2>Choose your forge</h2>
         <button data-act="solo">Solo Forge<small>Beat the clock, round after round</small></button>
-        <button data-act="vs">Vs. Match<small>Race a rival for 1:30</small></button>`);
+        <button data-act="vs">Vs. Match<small>Race a rival for 1:30</small></button>
+        <button data-act="tutorial">Tutorial<small>Learn the parts and the weapons</small></button>`);
     },
     vs() {
       show('vs', `
@@ -113,6 +114,10 @@
       case 'back-vs':
         leave();
         screens.vs();
+        break;
+      case 'tutorial':
+        hide();
+        window.dispatchEvent(new Event('forger:tutorial'));
         break;
       case 'main':
         screens.main();

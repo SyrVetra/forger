@@ -587,3 +587,152 @@ html.hammer-cursor, html.hammer-cursor * { cursor: none !important; }
   animation: go-pulse 1s ease-in-out infinite alternate;
 }
 @keyframes go-pulse { to { scale: 1.05; } }
+
+/* ---------- Tutorial (its own screens, separate from a round) ---------- */
+#tutorial {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: none;
+  container-type: size;
+  background: #c8641e;
+  color: #111;
+}
+#tutorial.show { display: block; animation: menu-in .45s ease-out both; }
+#tutorial .t-page { position: absolute; inset: 0; display: none; }
+#tutorial .t-page.on { display: block; }
+#tutorial h3, #tutorial p { margin: 0; font-weight: 400; }
+
+#tutorial .t-btn {
+  position: absolute;
+  z-index: 3;
+  pointer-events: auto;
+  font: inherit;
+  font-size: 2cqw;
+  padding: .7cqw 1.8cqw;
+  background: #2b1b10;
+  border: .22cqw solid #111;
+  border-radius: 1cqw;
+  box-shadow: .35cqw .35cqw 0 #111;
+  transition: background .12s, translate .08s, box-shadow .08s;
+}
+#tutorial .t-btn:hover { background: #7a3d12; translate: -.1cqw -.1cqw; box-shadow: .45cqw .45cqw 0 #111; }
+#tutorial .t-btn:active { translate: .2cqw .2cqw; box-shadow: .1cqw .1cqw 0 #111; }
+#tutorial .t-skip { top: 2.5%; right: 1.6%; font-size: 1.2cqw; padding: .5cqw 1.1cqw; background: #4a2e18; }
+#tutorial .t-next { right: 3%; bottom: 4%; }
+#tutorial .t-back { left: 2%; bottom: 4%; font-size: 1.5cqw; background: #4a2e18; }
+
+#tutorial .t-arrow {
+  flex: none;
+  width: 2.8cqw;
+  height: 2.8cqw;
+  padding: .45cqw;
+  pointer-events: auto;
+  background: #2b1b10;
+  border: .2cqw solid #111;
+  border-radius: 50%;
+  box-shadow: .2cqw .2cqw 0 #111;
+  transition: background .12s, scale .1s;
+}
+#tutorial .t-arrow:hover { background: #7a3d12; scale: 1.1; }
+#tutorial .t-arrow svg { display: block; width: 100%; height: 100%; fill: none; stroke: #f6ecd7; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Page 1: the parts, on the tutorial art */
+#tutorial .t-head { position: absolute; left: 1.6%; top: 29%; font-size: 2.6cqw; }
+#tutorial .t-body { position: absolute; left: 2.2%; width: 76%; font-size: 1.6cqw; line-height: 1.55; }
+#tutorial .t-p1 { top: 36%; }
+#tutorial .t-p2 { top: 48.5%; }
+#tutorial .t-cols {
+  position: absolute;
+  left: 2%;
+  top: 60%;
+  width: 66%;
+  height: 22.5%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.6%;
+}
+#tutorial .t-col { display: flex; flex-direction: column; gap: .5cqh; min-width: 0; }
+#tutorial .t-label { font-size: 1.9cqw; }
+#tutorial .t-picker { flex: 1; display: flex; align-items: center; gap: .5cqw; min-height: 0; }
+#tutorial .t-piece {
+  flex: 1;
+  height: 100%;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  border-radius: 1cqw;
+  background: radial-gradient(closest-side, rgba(255, 170, 80, .35), transparent);
+}
+#tutorial .t-piece img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(.2cqw .35cqw .25cqw rgba(0, 0, 0, .45));
+  transition: filter .15s;
+}
+#tutorial .t-piece:hover img { filter: drop-shadow(0 0 .35cqw #ffc46b) drop-shadow(0 0 1cqw rgba(255, 120, 20, .85)); }
+#tutorial .t-name { text-align: center; font-size: 1.45cqw; min-height: 1.2em; }
+
+/* Page 2: strike the anvil (the grey slab in the tutorial art) to see each weapon on it */
+#tutorial .t-sword {
+  position: absolute;
+  left: 3%;
+  top: 48%;
+  width: 58%;
+  height: 27%;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  pointer-events: none;
+}
+#tutorial.has-weapon .t-sword { opacity: 1; }
+#tutorial .t-sword img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 0 .5cqw rgba(255, 160, 60, .9)) drop-shadow(.3cqw .5cqw .3cqw rgba(0, 0, 0, .5));
+}
+#tutorial .t-pill {
+  width: max-content;
+  max-width: 46cqw;
+  padding: .45em .9em;
+  background: #2b1b10;
+  border: .22cqw solid #111;
+  border-radius: .7em;
+  box-shadow: .3cqw .3cqw 0 #111;
+}
+#tutorial .t-plate {
+  position: absolute;
+  left: 63%;
+  top: 61.5%;
+  translate: 0 -50%;
+  max-width: 22%;
+  padding: .8cqw 1.2cqw;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: .7cqw;
+  background: #2b1b10;
+  border: .25cqw solid #111;
+  border-radius: 1cqw;
+  box-shadow: .35cqw .35cqw 0 #111, 0 0 2cqw rgba(255, 140, 40, .45);
+}
+#tutorial.has-weapon .t-plate { display: flex; }
+#tutorial .t-wname { font-size: 2.2cqw; text-align: center; }
+#tutorial .t-count { display: flex; align-items: center; gap: .9cqw; font-size: 1.4cqw; }
+#tutorial .t-prompt {
+  position: absolute;
+  left: 50%;
+  bottom: 4%;
+  translate: -50% 0;
+  font-size: 1.7cqw;
+  max-width: none;
+  white-space: nowrap;
+  animation: bob 1.6s ease-in-out infinite;
+  pointer-events: none;
+}
+#tutorial .t-begin { display: none; animation: go-pulse .8s ease-in-out infinite alternate; background: #7a3d12; }
+#tutorial.all-seen .t-begin { display: block; }
+#tutorial.all-seen .t-prompt { bottom: 13%; }

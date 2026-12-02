@@ -582,10 +582,14 @@
 
   // Once the camera lands on the forge table, show the mode menu (vs.js)
   preparePieces().catch((err) => console.error('Forger: could not cut sword pieces', err));
-  window.addEventListener('forger:forge', () => setTimeout(() => window.dispatchEvent(new Event('forger:menu')), 1100));
+  // First visit: the tutorial comes before the menu
+  window.addEventListener('forger:forge', () => setTimeout(() => {
+    const first = window.ForgerTutorial && !window.ForgerTutorial.done;
+    window.dispatchEvent(new Event(first ? 'forger:tutorial' : 'forger:menu'));
+  }, 1100));
 
   window.ForgerGame = {
-    DEFS, SWORDS,
+    DEFS, SWORDS, prepare: preparePieces,
     startSolo, startVs, stop, setRival, endVs,
     banner: showBanner, hideBanner,
     get score() { return score; },
