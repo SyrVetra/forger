@@ -78,8 +78,8 @@
       parts.push({ d: guard, x: -ax * guard.w, y: gy, z: 2 });
     }
     // without a guard (lightsaber) the blade's flare sits over the top of the grip
-    parts.push({ d: blade, x: -blade.w / 2, y: bladeBase - blade.h + 4 + blade.sink, z: guard ? 1 : 2 });
-    parts.push({ d: grip, x: -grip.w / 2, y: gripTop - 4, z: 1 });
+    parts.push({ d: blade, x: -blade.axis, y: bladeBase - blade.h + 4 + blade.sink, z: guard ? 1 : 2 });
+    parts.push({ d: grip, x: -grip.axis, y: gripTop - 4, z: 1 });
     const x0 = Math.min(...parts.map((p) => p.x)), y0 = Math.min(...parts.map((p) => p.y));
     const x1 = Math.max(...parts.map((p) => p.x + p.d.w)), y1 = Math.max(...parts.map((p) => p.y + p.d.h));
     const c = document.createElement('canvas');

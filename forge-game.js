@@ -107,10 +107,30 @@
           key: `${sw.id}:${slot}`, sword: sw, slot, ...cut,
           anchor: p.anchor || [0.5, 0.4, 0.6],
           sink: p.sink || 0,
+          axis: centerline(cut, slot),
         };
       }
     }));
     return ready;
+  }
+
+  // Where a blade or grip's centerline runs (px from its left edge). Measured from the
+  // drawing itself so lopsided details (a lightsaber's flare, buttons on a hilt) don't
+  // pull the part off the sword's axis: blades at their middle, grips near the top
+  // where they meet the guard.
+  function centerline(cut, slot) {
+    if (slot === 'guard') return cut.w / 2;
+    const rowsAt = slot === 'blade' ? [0.4, 0.5, 0.6] : [0.04, 0.08, 0.12];
+    const centers = [];
+    for (const f of rowsAt) {
+      const y = Math.round(cut.h * f);
+      let a = -1, b = -1;
+      for (let x = 0; x < cut.w; x++) {
+        if (cut.alpha[y * cut.w + x] > 128) { if (a < 0) a = x; b = x; }
+      }
+      if (a >= 0) centers.push((a + b) / 2);
+    }
+    return centers.length ? centers.reduce((t, c) => t + c, 0) / centers.length : cut.w / 2;
   }
 
   // ---------- Pieces on the table ----------
@@ -144,8 +164,8 @@
     const gripTop = JOINT.y + (gY - mid) * gh;
     return {
       guard: { x: gx, y: gy },
-      blade: { x: JOINT.x, y: bladeBase - blade.h * S / 2 + (4 + blade.sink) * S },
-      grip:  { x: JOINT.x, y: gripTop + grip.h * S / 2 - 4 },
+      blade: { x: JOINT.x + (blade.w / 2 - blade.axis) * S, y: bladeBase - blade.h * S / 2 + (4 + blade.sink) * S },
+      grip:  { x: JOINT.x + (grip.w / 2 - grip.axis) * S, y: gripTop + grip.h * S / 2 - 4 },
     };
   }
 
