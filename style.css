@@ -622,21 +622,6 @@ html.hammer-cursor, html.hammer-cursor * { cursor: none !important; }
 #tutorial .t-next { right: 3%; bottom: 4%; }
 #tutorial .t-back { left: 2%; bottom: 4%; font-size: 1.5cqw; background: #4a2e18; }
 
-#tutorial .t-arrow {
-  flex: none;
-  width: 2.8cqw;
-  height: 2.8cqw;
-  padding: .45cqw;
-  pointer-events: auto;
-  background: #2b1b10;
-  border: .2cqw solid #111;
-  border-radius: 50%;
-  box-shadow: .2cqw .2cqw 0 #111;
-  transition: background .12s, scale .1s;
-}
-#tutorial .t-arrow:hover { background: #7a3d12; scale: 1.1; }
-#tutorial .t-arrow svg { display: block; width: 100%; height: 100%; fill: none; stroke: #f6ecd7; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
-
 /* Page 1: the parts, on the tutorial art */
 #tutorial .t-head { position: absolute; left: 1.6%; top: 29%; font-size: 2.6cqw; }
 #tutorial .t-body { position: absolute; left: 2.2%; width: 76%; font-size: 1.6cqw; line-height: 1.55; }
@@ -721,7 +706,6 @@ html.hammer-cursor, html.hammer-cursor * { cursor: none !important; }
 }
 #tutorial.has-weapon .t-plate { display: flex; }
 #tutorial .t-wname { font-size: 2.2cqw; text-align: center; }
-#tutorial .t-count { display: flex; align-items: center; gap: .9cqw; font-size: 1.4cqw; }
 #tutorial .t-prompt {
   position: absolute;
   left: 50%;

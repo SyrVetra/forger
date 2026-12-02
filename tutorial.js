@@ -15,7 +15,6 @@
   root.setAttribute('aria-label', 'Tutorial');
   frame.appendChild(root);
 
-  const chevron = (dir) => `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${dir < 0 ? 'M13 3 L5 10 L13 17' : 'M7 3 L15 10 L7 17'}"/></svg>`;
 
   root.innerHTML = `
     <img class="scene" src="assets/tutorial-bg.jpg" alt="" draggable="false">
@@ -23,15 +22,13 @@
     <div class="t-page" data-page="parts">
       <h3 class="t-head">Welcome to Forger</h3>
       <p class="t-body t-p1">During the game you will see many different parts of a sword. Your task is to combine them together to score points if your combination is correct.</p>
-      <p class="t-body t-p2">First, you have to understand the three categories of a sword. Use the arrows to flip through every part.</p>
+      <p class="t-body t-p2">First, you have to understand the three categories of a sword. Hit a part with your hammer to see the next one.</p>
       <div class="t-cols">
         ${['grip', 'guard', 'blade'].map((slot) => `
           <div class="t-col" data-slot="${slot}">
             <div class="t-label">${slot[0].toUpperCase() + slot.slice(1)}:</div>
             <div class="t-picker">
-              <button class="t-arrow" data-act="prev" aria-label="Previous ${slot}">${chevron(-1)}</button>
               <div class="t-piece"><img alt="" draggable="false"></div>
-              <button class="t-arrow" data-act="next" aria-label="Next ${slot}">${chevron(1)}</button>
             </div>
             <div class="t-name"></div>
           </div>`).join('')}
@@ -45,11 +42,6 @@
       <div class="t-sword"><img alt="" draggable="false"></div>
       <div class="t-plate">
         <div class="t-wname"></div>
-        <div class="t-count">
-          <button class="t-arrow" data-act="w-prev" aria-label="Previous weapon">${chevron(-1)}</button>
-          <span class="t-num"></span>
-          <button class="t-arrow" data-act="w-next" aria-label="Next weapon">${chevron(1)}</button>
-        </div>
       </div>
       <div class="t-pill t-prompt">Strike the anvil!</div>
       <button class="t-btn t-back" data-act="to-parts">Back</button>
@@ -85,7 +77,8 @@
       gripTop = gy + gY * guard.h;
       parts.push({ d: guard, x: -ax * guard.w, y: gy, z: 2 });
     }
-    parts.push({ d: blade, x: -blade.w / 2, y: bladeBase - blade.h + 4, z: 1 });
+    // without a guard (lightsaber) the blade's flare sits over the top of the grip
+    parts.push({ d: blade, x: -blade.w / 2, y: bladeBase - blade.h + 4 + blade.sink, z: guard ? 1 : 2 });
     parts.push({ d: grip, x: -grip.w / 2, y: gripTop - 4, z: 1 });
     const x0 = Math.min(...parts.map((p) => p.x)), y0 = Math.min(...parts.map((p) => p.y));
     const x1 = Math.max(...parts.map((p) => p.x + p.d.w)), y1 = Math.max(...parts.map((p) => p.y + p.d.h));
@@ -142,7 +135,6 @@
     img.src = w.url;
     img.alt = w.name;
     $('.t-wname').textContent = w.name;
-    $('.t-num').textContent = `${weapon + 1} / ${n}`;
     root.classList.add('has-weapon');
     img.animate([
       { opacity: 0, translate: '0 -60%', rotate: `${dir < 0 ? 4 : -4}deg` },
@@ -198,12 +190,7 @@
     const fx = FX();
     fx.burst(e.clientX, e.clientY, 14, 320);
     fx.clang(0.16, 1.3);
-    const slot = b.closest('.t-col')?.dataset.slot;
     switch (b.dataset.act) {
-      case 'prev': showPart(slot, -1); break;
-      case 'next': showPart(slot, 1); break;
-      case 'w-prev': if (weapon >= 0) showWeapon(-1); break;
-      case 'w-next': showWeapon(1); break;
       case 'to-anvil': goto('anvil'); break;
       case 'to-parts': goto('parts'); break;
       case 'begin': close(); G().startSolo(); break;
@@ -230,8 +217,6 @@
   addEventListener('keydown', (e) => {
     if (page !== 'anvil') return;
     if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); strike(); }
-    else if (e.key === 'ArrowLeft' && weapon >= 0) showWeapon(-1);
-    else if (e.key === 'ArrowRight') showWeapon(1);
   });
 
   window.addEventListener('forger:tutorial', open);

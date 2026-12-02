@@ -14,13 +14,14 @@
   const SWORDS = [
     { id: 'shortsword', name: 'Short Sword', src: 'assets/sketches/shortsword.jpg', parts: {
       blade: { rect: [1678, 486, 1852, 1348] },
-      guard: { rect: [1272, 1150, 1597, 1295], anchor: [0.5, 0.45, 0.72] },
+      // blade base sinks into the crescent's middle band, hidden behind it
+      guard: { rect: [1272, 1150, 1597, 1295], anchor: [0.5, 0.72, 0.72] },
       grip:  { rect: [1150, 1024, 1251, 1312] },
     } },
     { id: 'katana', name: 'Katana', src: 'assets/sketches/katana.jpg', parts: {
       blade: { rect: [1812, 359, 1919, 1355] },
-      // block guard: the blade seats in the top tab, the grip under the bar
-      guard: { rect: [1495, 1001, 1721, 1133], anchor: [0.52, 0.06, 0.9] },
+      // block guard: the blade runs through the top collar and rests on the bar
+      guard: { rect: [1495, 1001, 1721, 1133], anchor: [0.52, 0.33, 0.9] },
       grip:  { rect: [1178, 877, 1275, 1151] },
     } },
     { id: 'rapier', name: 'Rapier', src: 'assets/sketches/rapier.jpg', parts: {
@@ -29,7 +30,8 @@
       grip:  { rect: [1483, 1107, 1576, 1377] },
     } },
     { id: 'lightsaber', name: 'Lightsaber', src: 'assets/sketches/lightsaber.jpg', parts: {
-      blade: { rect: [1240, 735, 1379, 1389] },
+      // the flare at the base wraps over whatever it sits on (sketch px of overlap)
+      blade: { rect: [1240, 735, 1379, 1389], sink: 26 },
       grip:  { rect: [1381, 1175, 1495, 1382] },
     } },
     { id: 'zweihander', name: 'Zweihänder', src: 'assets/sketches/zweihander.jpg', parts: {
@@ -104,6 +106,7 @@
         DEFS[`${sw.id}:${slot}`] = {
           key: `${sw.id}:${slot}`, sword: sw, slot, ...cut,
           anchor: p.anchor || [0.5, 0.4, 0.6],
+          sink: p.sink || 0,
         };
       }
     }));
@@ -141,7 +144,7 @@
     const gripTop = JOINT.y + (gY - mid) * gh;
     return {
       guard: { x: gx, y: gy },
-      blade: { x: JOINT.x, y: bladeBase - blade.h * S / 2 + 4 },
+      blade: { x: JOINT.x, y: bladeBase - blade.h * S / 2 + (4 + blade.sink) * S },
       grip:  { x: JOINT.x, y: gripTop + grip.h * S / 2 - 4 },
     };
   }
