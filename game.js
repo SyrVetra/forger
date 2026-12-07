@@ -3,7 +3,7 @@
 
   // ---------- Tunables (art coordinates are in the 2000x1390 source images) ----------
   const ART_W = 2000, ART_H = 1390;
-  const TITLE = { x: 488, y: 90, w: 1000, h: 356 };   // "FORGER" lettering
+  const TITLE = { x: 470, y: 85, w: 1040, h: 375 };   // "FORGER" lettering
   const IMPACT = { x: 880, y: 650 };                  // where the hammer meets the blade
   const PLAY_VIEW = { x: 1000, y: 900, s: 1.5 };      // camera after the title is clicked
   const STRIKES_TO_FORGE = 3;
@@ -62,9 +62,10 @@
     camera.style.transform = `translate(${tx}%, ${ty}%) scale(${view.s})`;
   }
 
-  // ---------- Title lettering: cut "FORGER" out of the sketch so it can heat up ----------
-  // Light pixels connected to the crop border are background; whatever's left
-  // (outlines + letter interiors) is the title. Interiors get tinted for the hot layer.
+  // ---------- Title lettering: cut "FORGER" out of the painting so it can heat up ----------
+  // The letters are painted pink (blue about equal to green) with black ink around them,
+  // on a brown wall (blue well below green). The pink letter bodies plus the ink within a
+  // short reach of them are the title; the hot layer repaints the pink as glowing metal.
   let outlinePts = [];   // normalized points on the letter outlines, used as spark emitters
 
   function buildTitleLayers(img) {
@@ -77,70 +78,66 @@
     try { src = g.getImageData(0, 0, w, h); } catch (e) { return false; } // file:// taints canvas
 
     const px = src.data, n = w * h;
-    const lum = new Uint8Array(n);
+    const lum = new Uint8Array(n), pink = new Uint8Array(n);
     for (let i = 0; i < n; i++) {
-      const j = i * 4;
-      lum[i] = (px[j] * 0.299 + px[j + 1] * 0.587 + px[j + 2] * 0.114) | 0;
+      const j = i * 4, r = px[j], gr = px[j + 1], b = px[j + 2];
+      lum[i] = (r * 0.299 + gr * 0.587 + b * 0.114) | 0;
+      pink[i] = (r > 140 && r - gr > 40 && b - gr > -14 && gr > 55) ? 1 : 0;
     }
 
-    // 1. Flood the background from the edges.
-    const LIGHT = 170;
-    const ext = new Uint8Array(n);
-    const q = new Int32Array(n);
-    let qh = 0, qt = 0;
-    const seed = (i) => { if (!ext[i] && lum[i] > LIGHT) { ext[i] = 1; q[qt++] = i; } };
-    for (let i = 0; i < w; i++) { seed(i); seed((h - 1) * w + i); }
-    for (let j = 0; j < h; j++) { seed(j * w); seed(j * w + w - 1); }
-    while (qh < qt) {
-      const i = q[qh++], cx = i % w;
-      if (cx > 0) seed(i - 1);
-      if (cx < w - 1) seed(i + 1);
-      if (i >= w) seed(i - w);
-      if (i < n - w) seed(i + w);
-    }
-
-    // 2. Keep only big connected pieces (drops stray sketch lines near the title).
+    // 1. Letter bodies: the big pink regions (drops pinkish specks elsewhere).
     const comp = new Int32Array(n).fill(-1);
     const sizes = [];
+    const q = new Int32Array(n);
     for (let s = 0; s < n; s++) {
-      if (ext[s] || comp[s] >= 0) continue;
+      if (!pink[s] || comp[s] >= 0) continue;
       const id = sizes.length;
-      let size = 0;
-      qh = qt = 0;
+      let size = 0, qh = 0, qt = 0;
       comp[s] = id; q[qt++] = s;
       while (qh < qt) {
         const i = q[qh++], cx = i % w;
         size++;
         let k;
-        if (cx > 0 && !ext[k = i - 1] && comp[k] < 0) { comp[k] = id; q[qt++] = k; }
-        if (cx < w - 1 && !ext[k = i + 1] && comp[k] < 0) { comp[k] = id; q[qt++] = k; }
-        if (i >= w && !ext[k = i - w] && comp[k] < 0) { comp[k] = id; q[qt++] = k; }
-        if (i < n - w && !ext[k = i + w] && comp[k] < 0) { comp[k] = id; q[qt++] = k; }
+        if (cx > 0 && pink[k = i - 1] && comp[k] < 0) { comp[k] = id; q[qt++] = k; }
+        if (cx < w - 1 && pink[k = i + 1] && comp[k] < 0) { comp[k] = id; q[qt++] = k; }
+        if (i >= w && pink[k = i - w] && comp[k] < 0) { comp[k] = id; q[qt++] = k; }
+        if (i < n - w && pink[k = i + w] && comp[k] < 0) { comp[k] = id; q[qt++] = k; }
       }
       sizes.push(size);
     }
-    const minKeep = n * 0.01;
+    const body = new Uint8Array(n);
+    for (let i = 0; i < n; i++) body[i] = comp[i] >= 0 && sizes[comp[i]] >= n * 0.002 ? 1 : 0;
 
-    // 3. Paint the cold (ink) and hot (glowing metal) layers.
+    // 2. Grow by the outline width and keep the ink (dark) pixels in that reach.
+    const near = window.ForgerCut.dilate(body, w, h, 18);
+    const INK = 85, WALL = 108;
+    const keepPx = (i) => body[i] || (near[i] && (pink[i] || lum[i] < INK));
+
+    // 3. Paint the cold (as painted) and hot (glowing metal) layers.
     const cold = g.createImageData(w, h), hot = g.createImageData(w, h);
     const cd = cold.data, hd = hot.data;
     outlinePts = [];
     for (let i = 0; i < n; i++) {
       const j = i * 4, L = lum[i];
-      const keep = comp[i] >= 0 && sizes[comp[i]] >= minKeep;
-      if (keep) {
-        cd[j] = cd[j + 1] = cd[j + 2] = L; cd[j + 3] = 255;
-        const row = ((i / w) | 0) / h, t = L / 255;
+      let a = 0;
+      if (keepPx(i)) a = 255;
+      else if (near[i] && L < WALL) a = Math.min(255, (WALL - L) * 10);   // soft ink edge
+      if (!a) continue;
+      cd[j] = px[j]; cd[j + 1] = px[j + 1]; cd[j + 2] = px[j + 2]; cd[j + 3] = a;
+      const row = ((i / w) | 0) / h;
+      if (pink[i]) {
         // yellow-white at the top of the letters, deep orange at the bottom
+        const t = 0.7 + 0.3 * Math.min(1, L / 190);
         hd[j]     = 255 * t;
-        hd[j + 1] = (225 - 140 * row) * t;
-        hd[j + 2] = (120 - 110 * row) * t;
-        hd[j + 3] = 255;
-        if (L < 90 && Math.random() < 0.02) outlinePts.push([(i % w) / w, row]);
-      } else if (ext[i] && L < 235) {
-        // soft anti-aliased edge
-        cd[j + 3] = hd[j + 3] = 255 - L;
+        hd[j + 1] = (230 - 140 * row) * t;
+        hd[j + 2] = (130 - 115 * row) * t;
+      } else {
+        // the ink outline glows a dull ember red
+        const t = L / 255;
+        hd[j] = 70 + 120 * t; hd[j + 1] = 14 + 30 * t; hd[j + 2] = 4;
+        if (a === 255 && Math.random() < 0.02) outlinePts.push([(i % w) / w, row]);
       }
+      hd[j + 3] = a;
     }
 
     for (const cv of [coldCanvas, hotCanvas]) { cv.width = w; cv.height = h; }
